@@ -2,7 +2,20 @@
 
 macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812BU 两种 USB 网卡**，整合 PLAY-RX 最新相关内核，全中文界面，集成信号分析器、视频内录、双链合并与可调模拟画面比例。
 
-当前版本：**v0.11.5**（build 47）
+当前版本：**v0.11.6**（build 48）
+
+---
+
+## 🔗 源码作者与上游项目（致谢）
+
+> **主源码作者：[@m8n6](https://github.com/m8n6) → [github.com/m8n6/SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV)**
+> 本 macOS 版基于上游 [m8n6/SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV) 源码，由 CloudyFpv 整合优化（CloudyFpv优化整合），并整合以下开源内核：
+
+| 上游项目 | 作者 / 仓库 | 在本项目中的作用 |
+| --- | --- | --- |
+| **SkyTune-FPV（主源码）** | [@m8n6](https://github.com/m8n6) · [m8n6/SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV) | 应用架构、DSP、MT7921AU 接收与搜台主源码 |
+| **BirriaSDR** | [kevinkassimo/BirriaSDR](https://github.com/kevinkassimo/BirriaSDR) | MT7921AU 底层驱动与引导内核 |
+| **PlayRX** | [scerstt/PlayRX](https://github.com/scerstt/PlayRX) | RTL8812BU `wifi-sdr` / `devourer` 接收内核 |
 
 ---
 
@@ -57,10 +70,41 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 
 ---
 
+## 为什么选这个 macOS 版：实测优化与优势
+
+以下内容均来自真实网卡（MT7921AU / RTL8812BU）反复调校与修复，不只是功能罗列：
+
+### 1. 画面还原与观感
+- **修复红屏 / 偏色**：校正 BGRA 通道字节序并按 sRGB 正确输出，还原真实色彩与肤色，不再出现红蓝互换。
+- **暗部降噪不糊 OSD**：独立的暗部双边 + 时域降噪只作用于低亮度区域，保留亮部、肤色与 OSD 字符细节；独立线程执行，不阻塞 40 MS/s 采集，实时生效，可在设置中开关。
+- **高质量插值与默认增益**：默认高质量缩放与合理增益档位，减少暗部彩噪与过载；ADC 过载时主动提示调节增益，避免"一转角度就满是噪点"。
+
+### 2. 复杂环境稳定性（MT7921AU / RTL8812BU）
+- **双链合并抗遮挡**：MRC 双链 / 双天线合并 + 时延对齐（lag）+ 相干门控 + DC 去除 + AGC，改善转角度、手挡天线时的变黑、闪烁与雪花，默认开启免配置。
+- **异常自恢复**：MT7921AU 的 RAM 固件残留 `STATE -12` 自动触发 USB 端口强复位恢复；VCO/RF 校准瞬时失败 `BUSY -4` 与搜台 `-12` 自动跳过并记录，不再卡死或误报"驱动被占用"。
+- **RTL8812BU USB3 自适应**：macOS 不报告 USB 速率时，通过 bulk-IN `0x84` 包长 / `bcdUSB` 自动判定并请求 USB3 全速；USB3 C2H 流短时卡滞由驱动脉冲 RX DMA 自恢复，界面降级提示与累计恢复次数可见，不中断观看。
+
+### 3. HDZero 搜台更快、更准、不漏台
+- **R 频道优先**：按 `R1–R8 → L1–L8 → E1/F1/F2/F4` 顺序扫描，命中即停，常用 Raceband 通常数秒内锁定；同时保留全 20 频道覆盖与不支持频道灰化。
+- **强度门限与驻留优化**：快速/全量两档驻留时间（220 ms / 380 ms）配合 185 强信号判定，避免把噪声误判为强信号，也避免弱信号被漏扫；候选复扫仅针对少数异常帧，避免重复全扫拖慢速度。
+- **切频补偿**：流重启时按当前调谐频点做同频补偿，不再因旧流 bank 误判导致切台后长时间无画面。
+
+### 4. 频道同步与操作准确性
+- **真实频道同步**：修复状态 JSON 重复键与 `nan/inf` 非法值导致的解析失败，持续同步 `found_hz / freq_hz / pilots`，HDZero 不再误吸附 Raceband，选台与接收频点始终一致。
+- **R7 / F8 同频不误跳**：5880 MHz 同时对应 R7 与 F8，改用频道名匹配而非按频点反查，按数字键 `7` 不会再错跳到 F 频段。
+- **真实状态显示**：右上角状态、USB2/USB3 链路、锁定率、合并/相干、丢帧与重启计数均来自实际驱动状态，不是固定占位文案。
+
+### 5. 录制、全屏与交互体验
+- **PlayRX 风格内录**：直接对解码帧做 H.264 片段化 MP4 内录，左上角独立 REC 小按钮与 `R` 键启停，不影响中间画面；修复录制输入添加顺序与全屏按钮调用方式，全屏一键生效。
+- **界面分层清晰**：主界面只保留接收、录制与状态；IQ 录制、IQ 回放、虚拟发射等高级能力收纳进开发者模式，降低日常使用干扰。
+- **窗口与比例记忆**：记住窗口尺寸/比例，新增「大画面窗口」自动贴合当前画面比例，下次打开中间图传画面更大；模拟 4:3 / 16:9 可调，HDZero 严格按图传回传比例显示。
+
+---
+
 ## 下载与安装
 
-- `SkyTune-FPV-macOS-v0.11.5.dmg`：双击打开，将「SkyTune FPV.app」拖入「应用程序」即可。
-- `SkyTune-FPV-macOS-v0.11.5.zip`：解压后直接运行「SkyTune FPV.app」。
+- `SkyTune-FPV-macOS-v0.11.6.dmg`：双击打开，将「SkyTune FPV.app」拖入「应用程序」即可。
+- `SkyTune-FPV-macOS-v0.11.6.zip`：解压后直接运行「SkyTune FPV.app」。
 
 > 若 macOS 提示「已损坏，无法打开」或来自身份不明开发者，可在终端执行：
 > ```bash
@@ -103,4 +147,4 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 
 第三方开源许可与版权声明见 App 内 `Contents/Resources/` 下的 `LICENSE`、`NOTICE.md`、`LICENSE-BirriaSDR.txt`、`NOTICE-BirriaSDR.txt`、`LICENSES-BSD-3-Clause-Clear.txt`。
 
-> CloudyFpv优化整合 · v0.11.5
+> CloudyFpv优化整合 · v0.11.6 · 主源码作者 [@m8n6](https://github.com/m8n6) · [SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV)
