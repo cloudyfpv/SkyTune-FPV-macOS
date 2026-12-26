@@ -148,3 +148,5 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 第三方开源许可与版权声明见 App 内 `Contents/Resources/` 下的 `LICENSE`、`NOTICE.md`、`LICENSE-BirriaSDR.txt`、`NOTICE-BirriaSDR.txt`、`LICENSES-BSD-3-Clause-Clear.txt`。
 
 > CloudyFpv优化整合 · v0.11.6 · 主源码作者 [@m8n6](https://github.com/m8n6) · [SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV)
+>
+> 与 HDZero / Divimath 官方无关联
