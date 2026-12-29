@@ -2,7 +2,7 @@
 
 macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812BU 两种 USB 网卡**，整合 PLAY-RX 最新相关内核，全中文界面，集成信号分析器、视频内录、双链合并与可调模拟画面比例。
 
-当前版本：**v0.11.6**（build 48）
+当前版本：**v0.12.5**（build 57）
 
 ---
 
@@ -78,6 +78,8 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 - **修复红屏 / 偏色**：校正 BGRA 通道字节序并按 sRGB 正确输出，还原真实色彩与肤色，不再出现红蓝互换。
 - **暗部降噪不糊 OSD**：独立的暗部双边 + 时域降噪只作用于低亮度区域，保留亮部、肤色与 OSD 字符细节；独立线程执行，不阻塞 40 MS/s 采集，实时生效，可在设置中开关。
 - **高质量插值与默认增益**：默认高质量缩放与合理增益档位，减少暗部彩噪与过载；ADC 过载时主动提示调节增益，避免"一转角度就满是噪点"。
+- **20 / 40 MS/s 采样率可切换（双网卡通用）**：默认 20 MS/s 与 PlayRX 原版一致，降低 RTL8812BU 的 USB 吞吐与噪声底；MT7921AU 单链走 BirriaSDR 47 抽头半带抽取，双链合并与 HDZero 数字模式自动保持 40 MS/s。
+- **RTL8812BU 模拟接收对齐 PlayRX 原版基线**：增益恢复芯片 AGC、关闭额外自定义降噪/窄带，保留自适应梳状滤波与双链合并，并提供「恢复 PlayRX 原版接收设置」一键复位；60/50 场全场率直显绕过 SwiftUI 30 Hz 刷新，画面更干净、拖影更轻。
 
 ### 2. 复杂环境稳定性（MT7921AU / RTL8812BU）
 - **双链合并抗遮挡**：MRC 双链 / 双天线合并 + 时延对齐（lag）+ 相干门控 + DC 去除 + AGC，改善转角度、手挡天线时的变黑、闪烁与雪花，默认开启免配置。
@@ -103,8 +105,8 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 
 ## 下载与安装
 
-- `SkyTune-FPV-macOS-v0.11.6.dmg`：双击打开，将「SkyTune FPV.app」拖入「应用程序」即可。
-- `SkyTune-FPV-macOS-v0.11.6.zip`：解压后直接运行「SkyTune FPV.app」。
+- `SkyTune-FPV-macOS-v0.12.5.dmg`：双击打开，将「SkyTune FPV.app」拖入「应用程序」即可。
+- `SkyTune-FPV-macOS-v0.12.5.zip`：解压后直接运行「SkyTune FPV.app」。
 
 > 若 macOS 提示「已损坏，无法打开」或来自身份不明开发者，可在终端执行：
 > ```bash
@@ -147,6 +149,6 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 
 第三方开源许可与版权声明见 App 内 `Contents/Resources/` 下的 `LICENSE`、`NOTICE.md`、`LICENSE-BirriaSDR.txt`、`NOTICE-BirriaSDR.txt`、`LICENSES-BSD-3-Clause-Clear.txt`。
 
-> CloudyFpv优化整合 · v0.11.6 · 主源码作者 [@m8n6](https://github.com/m8n6) · [SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV)
+> CloudyFpv优化整合 · v0.12.5 · 主源码作者 [@m8n6](https://github.com/m8n6) · [SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV)
 >
 > 与 HDZero / Divimath 官方无关联
