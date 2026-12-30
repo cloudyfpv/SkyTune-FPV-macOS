@@ -2,7 +2,7 @@
 
 macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812BU 两种 USB 网卡**，整合 PLAY-RX 最新相关内核，全中文界面，集成信号分析器、视频内录、双链合并与可调模拟画面比例。
 
-当前版本：**v0.12.5**（build 57）
+当前版本：**v0.12.11**（build 63）
 
 ---
 
@@ -44,11 +44,15 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 - 主界面专注于一键接收与录制，REC 小按钮位于画面左上角；IQ、回放、虚拟发射等高级功能收进开发者模式。
 - 右上角状态真实反映设备、链路（USB2/USB3）、锁定与错误状态；支持类似 PlayRX 的全屏按钮、窗口比例记忆与「大画面窗口」自动贴合。
 
-### 集成信号分析器
+### 集成信号分析器（PlayRX 同款）
 
-- 独立分析器页面，支持 2.40–2.48 GHz 与 5 GHz 频段扫描。
-- 实时显示相对电平频谱，识别模拟图传、HDZero、Wi-Fi、跳频与微波炉干扰等信号源，可直接点选「锁定」尝试接收。
+- 完整移植 PlayRX 信号分析器页面：结论总评、按严重程度排序的「调整建议」、「监听到的信号」明细表、「图传信道」R1–R8 / F1–F8 干净/轻微/拥挤评级，以及「对比位置」保存与最佳位置标记。
+- 支持「5.8 GHz 图传频段 / 整个 5 GHz / 2.4 GHz」三档视图，平均（黄）与峰值（灰）双曲线、信号源彩色带与名称标注、R 频段/Wi-Fi 刻度、鼠标悬停读数，以及随时间滚动的瀑布图（最新在最上方）。
+- 自动识别模拟图传、HDZero、Wi-Fi（相邻信道合并）、蓝牙/遥控跳频、微波炉、宽频带噪声与底噪抬高，给出最干净的 3 个推荐频道及 USB 3 延长线、路由器信道、天线检查等具体整改建议；两张网卡共用同一套分析逻辑。
 - 修复 `-ffast-math` 导致的 `isnan` 判定异常，频谱数值更稳定。
+- **v0.12.11 分析器锁定模式修复**：点击「模拟图传 (R6 附近)」等模拟信号的「锁定」时正确进入模拟图传模式，不再误切到 HDZero；HDZero 信号的小写分类 `hdzero` 也一并正确识别。
+- **v0.12.10 实时化与稳定性修复**：MT7921AU 分析器改为容忍 USB 丢包的连续采集，点击「检测此位置」后立即出波形与瀑布图，检测完成后仍像 PlayRX 一样持续逐帧刷新；右上角不再误显示「自动搜台」，并修复异常后残留扫频状态的问题。
+- **v0.12.7 实时化升级**：MT7921AU 与 RTL8812BU 均改为 PlayRX 原版连续扫频分析器；「检测此位置」完成后不再冻结，平均/峰值曲线与下方瀑布图仍逐帧实时变化，峰值带缓慢回落，切频段无需重启网卡；波形统一按 0–60 dB 相对底噪标定，高低起伏与 PlayRX 一致。
 
 ### 内录功能（DVR）
 
@@ -105,8 +109,8 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 
 ## 下载与安装
 
-- `SkyTune-FPV-macOS-v0.12.5.dmg`：双击打开，将「SkyTune FPV.app」拖入「应用程序」即可。
-- `SkyTune-FPV-macOS-v0.12.5.zip`：解压后直接运行「SkyTune FPV.app」。
+- `SkyTune-FPV-macOS-v0.12.11.dmg`：双击打开，将「SkyTune FPV.app」拖入「应用程序」即可。
+- `SkyTune-FPV-macOS-v0.12.11.zip`：解压后直接运行「SkyTune FPV.app」。
 
 > 若 macOS 提示「已损坏，无法打开」或来自身份不明开发者，可在终端执行：
 > ```bash
@@ -149,6 +153,6 @@ macOS 原生离线 FPV 图传接收软件，**同时支持 MT7921AU 与 RTL8812B
 
 第三方开源许可与版权声明见 App 内 `Contents/Resources/` 下的 `LICENSE`、`NOTICE.md`、`LICENSE-BirriaSDR.txt`、`NOTICE-BirriaSDR.txt`、`LICENSES-BSD-3-Clause-Clear.txt`。
 
-> CloudyFpv优化整合 · v0.12.5 · 主源码作者 [@m8n6](https://github.com/m8n6) · [SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV)
+> CloudyFpv优化整合 · v0.12.11 · 主源码作者 [@m8n6](https://github.com/m8n6) · [SkyTune-FPV](https://github.com/m8n6/SkyTune-FPV)
 >
 > 与 HDZero / Divimath 官方无关联
